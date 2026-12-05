@@ -12,12 +12,8 @@ class Trade
         private string $setup,     // level/setup, contoh POC, VAH, VAL
         private string $catatan    // catatan bebas
     ) {
-        // Badan constructor kosong karena semua properti sudah diisi otomatis di atas.
     }
 
-    // ----- GETTER: cara membaca properti private dari luar class -----
-    // "$this" = object ini sendiri. "->" artinya "ambil properti/method".
-    // ": string" / ": float" = tipe data yang dikembalikan method.
     public function getTanggal(): string { return $this->tanggal; }
     public function getPair(): string    { return $this->pair; }
     public function getArah(): string    { return $this->arah; }
@@ -27,43 +23,36 @@ class Trade
     public function getSetup(): string   { return $this->setup; }
     public function getCatatan(): string { return $this->catatan; }
 
-    // Method = fungsi milik class. Ini menghitung hasil trade dalam satuan R.
-    // R = untung/rugi dibagi jarak SL. Contoh: risiko 30 pip, untung 60 pip => +2R.
+
     public function hitungR(): float
     {
-        // abs() = nilai mutlak (selalu positif). Ini jarak entry ke SL = 1R.
         $risiko = abs($this->entry - $this->sl);
 
-        // Cegah pembagian dengan nol (kalau entry sama dengan SL).
         if ($risiko == 0) {
             return 0.0;
         }
-
-        // Rumus profit beda antara Long dan Short (Modul 2 - if/else).
         if ($this->arah === "Long") {
-            $profit = $this->exit - $this->entry;   // Long untung kalau harga naik
+            $profit = $this->exit - $this->entry;
         } else {
-            $profit = $this->entry - $this->exit;   // Short untung kalau harga turun
+            $profit = $this->entry - $this->exit;
         }
 
-        // round(angka, 2) = bulatkan 2 angka di belakang koma.
+
         return round($profit / $risiko, 2);
     }
 
-    // Menentukan status trade dari hasil R.
     public function status(): string
     {
-        $r = $this->hitungR();   // panggil method di atas
+        $r = $this->hitungR(); 
         if ($r > 0) {
             return "WIN";
         } elseif ($r < 0) {
             return "LOSS";
         } else {
-            return "BE";         // BE = break even (impas)
+            return "BE";
         }
     }
 
-    // Ubah object jadi array supaya bisa disimpan ke file JSON.
     public function keArray(): array
     {
         return [

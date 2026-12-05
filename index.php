@@ -1,4 +1,6 @@
 <?php
+// =====================================================================
+// JURNAL TRADING SIMPEL (Tugas Akhir)
 // Modul yang dipakai:
 //   Modul 1 = variabel, tipe data, array
 //   Modul 2 = pengkondisian (if / elseif / else)
@@ -7,10 +9,15 @@
 //   Modul 5 = OOP I (class Trade di file Trade.php, dipanggil pakai require_once)
 //   Modul 7 = stack (tambah = array_push, tombol Undo = array_pop)
 //   Modul 8 = GUI (form + tabel + kartu statistik pakai HTML & CSS)
+// =====================================================================
 
+// Panggil file Trade.php supaya class Trade
 require_once "Trade.php";
 
+
+// ---------------------------------------------------------------------
 // BAGIAN 1: FUNCTION  (Modul 4)
+// ---------------------------------------------------------------------
 
 // Lokasi file penyimpanan data. __DIR__ = folder tempat index.php berada,
 // jadi data.json otomatis dibuat di folder yang sama.
@@ -34,12 +41,9 @@ function muatData(): array
 // Simpan array data ke file JSON.
 function simpanData(array $data): void
 {
-    // json_encode = ubah array jadi teks JSON. PRETTY_PRINT biar rapi dibaca.
-    // file_put_contents = tulis teks ke file (file lama ditimpa).
     file_put_contents(FILE_DATA, json_encode($data, JSON_PRETTY_PRINT));
 }
 
-// Bikin object Trade dari satu baris data array (hasil baca file JSON).
 function buatTrade(array $r): Trade
 {
     // (float) = paksa nilainya jadi angka desimal.
@@ -53,7 +57,7 @@ function buatTrade(array $r): Trade
 // Hitung statistik dari kumpulan object Trade (Modul 3 - for).
 function hitungStatistik(array $daftarTrade): array
 {
-    $total    = count($daftarTrade);   // count() = jumlah elemen array
+    $total    = count($daftarTrade);
     $win      = 0;
     $loss     = 0;
     $be       = 0;
@@ -61,23 +65,21 @@ function hitungStatistik(array $daftarTrade): array
     $terbaik  = 0.0;
     $terburuk = 0.0;
 
-    // for = ulangi dari $i = 0 sampai $i < $total. Tiap putaran $i naik 1 ($i++).
-    // $daftarTrade[$i] = trade pada urutan ke-$i (indeks mulai dari 0, Modul 1).
     for ($i = 0; $i < $total; $i++) {
         $t = $daftarTrade[$i];
         $r = $t->hitungR();
-        $totalR += $r;   // sama dengan $totalR = $totalR + $r
+        $totalR += $r;
 
-        // Hitung jumlah menang/kalah/impas (Modul 2).
+        // Hitung jumlah menang/kalah/impas
         if ($t->status() === "WIN") {
-            $win++;      // $win++ artinya tambah 1
+            $win++;  
         } elseif ($t->status() === "LOSS") {
             $loss++;
         } else {
             $be++;
         }
 
-        // Cari trade terbaik (R paling besar) dan terburuk (R paling kecil).
+        // Cari trade terbaik
         if ($r > $terbaik) {
             $terbaik = $r;
         }
@@ -86,12 +88,10 @@ function hitungStatistik(array $daftarTrade): array
         }
     }
 
-    // Operator "? :" = if singkat. Kalau $total > 0 pakai rumus, kalau tidak pakai 0.
-    // Ini mencegah error pembagian dengan nol saat jurnal masih kosong.
     $winrate = $total > 0 ? round($win / $total * 100, 1) : 0;
     $rataR   = $total > 0 ? round($totalR / $total, 2) : 0;
 
-    // Kembalikan semua hasil dalam satu array bernama (key => value).
+    // Kembalikan semua hasil dalam satu array
     return [
         "total"    => $total,
         "win"      => $win,
@@ -105,6 +105,7 @@ function hitungStatistik(array $daftarTrade): array
     ];
 }
 
+// Dipakai tiap menampilkan teks buatan user ke HTML (sama kayak Modul 5 & 7).
 function e(string $teks): string
 {
     return htmlspecialchars($teks, ENT_QUOTES, "UTF-8");
@@ -114,21 +115,20 @@ function e(string $teks): string
 // Kembalikan null kalau bukan angka.
 function ambilAngka(string $nama): ?float
 {
-    // $_POST = data yang dikirim form. "?? ''" = kalau tidak ada, pakai teks kosong.
-    $teks = trim($_POST[$nama] ?? "");          // trim = buang spasi di pinggir
-    $teks = str_replace(",", ".", $teks);        // koma jadi titik
+    $teks = trim($_POST[$nama] ?? ""); 
+    $teks = str_replace(",", ".", $teks);   
     return is_numeric($teks) ? (float) $teks : null;
 }
 
 
-// BAGIAN 2: LOGIKA UTAMA  (proses form saat tombol ditekan)
+// ---------------------------------------------------------------------
+// BAGIAN 2: LOGIKA UTAMA
+// ---------------------------------------------------------------------
 
-// Daftar pilihan setup (array - Modul 1). Dipakai buat dropdown di form.
-$daftarSetup = ["POC", "VAH", "VAL", "VWAP", "Lainnya"];
+$daftarSetup = ["POC", "VAH", "VAL", "VWAP", "SNR", "Lainnya"];
 
-$error = "";   // tempat pesan error, kosong = tidak ada error
+$error = ""; 
 
-// Cek apakah halaman dibuka lewat tombol submit (POST) atau cuma dibuka biasa (GET).
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     // Ambil nilai "aksi" dari tombol yang ditekan: "tambah" atau "undo".
@@ -137,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($aksi === "tambah") {
         // ----- Ambil & bersihkan input dari form -----
         $tanggal = trim($_POST["tanggal"] ?? "");
-        $pair    = strtoupper(trim($_POST["pair"] ?? ""));   // strtoupper = huruf besar semua
+        $pair    = strtoupper(trim($_POST["pair"] ?? ""));
         $arah    = $_POST["arah"] ?? "";
         $setup   = $_POST["setup"] ?? "";
         $catatan = trim($_POST["catatan"] ?? "");
@@ -145,7 +145,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $sl      = ambilAngka("sl");
         $exit    = ambilAngka("exit");
 
-        // ----- Validasi (Modul 2). Cek satu per satu, berhenti di error pertama -----
         if ($tanggal === "" || $pair === "") {
             $error = "Tanggal dan pair wajib diisi.";
         } elseif ($arah !== "Long" && $arah !== "Short") {
@@ -161,49 +160,43 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif (!in_array($setup, $daftarSetup, true)) {
             $error = "Pilih setup dari daftar.";
         } else {
-            // ----- Data valid: bikin object Trade lalu simpan -----
+          
             $trade = new Trade($tanggal, $pair, $arah, $entry, $sl, $exit, $setup, $catatan);
 
-            $data = muatData();                    // baca data lama
-            array_push($data, $trade->keArray());  // PUSH: tambah ke ujung (atas stack), Modul 7
-            simpanData($data);                     // tulis ulang ke file
+            $data = muatData();             
+            array_push($data, $trade->keArray());  
+            simpanData($data);                     
 
-            // Redirect ke halaman yang sama supaya kalau di-refresh (F5)
-            // form tidak terkirim ulang dan trade tidak dobel.
             header("Location: index.php");
-            exit;   // hentikan script setelah redirect
+            exit; 
         }
 
     } elseif ($aksi === "undo") {
-        // ----- UNDO = operasi POP pada stack (Modul 7) -----
-        // Trade yang terakhir masuk adalah yang pertama dibuang (LIFO).
+
         $data = muatData();
-        if (count($data) > 0) {      // cek stack tidak kosong dulu
-            array_pop($data);        // POP: buang elemen paling ujung
+        if (count($data) > 0) {   
+            array_pop($data);      
             simpanData($data);
         }
-        header("Location: index.php");
-        exit;
     }
 }
 
 
-
+// ---------------------------------------------------------------------
 // BAGIAN 3: SIAPKAN DATA UNTUK DITAMPILKAN
+// ---------------------------------------------------------------------
 
+$dataMentah  = muatData();   
+$daftarTrade = [];          
 
-$dataMentah  = muatData();    // array data dari file
-$daftarTrade = [];            // nanti diisi object Trade
-
-// Ubah tiap baris array jadi object Trade (Modul 3 - for).
+// Ubah tiap baris array jadi object Trade
 for ($i = 0; $i < count($dataMentah); $i++) {
     array_push($daftarTrade, buatTrade($dataMentah[$i]));
 }
-$stat = hitungStatistik($daftarTrade);   // hitung statistik sekali di sini
+$stat = hitungStatistik($daftarTrade);
 
-// Nilai default form: kalau ada error, isi ulang pakai input tadi biar tidak ngetik ulang.
 $nilai = [
-    "tanggal" => $_POST["tanggal"] ?? date("Y-m-d"),   // date() = tanggal hari ini
+    "tanggal" => $_POST["tanggal"] ?? date("Y-m-d"),  
     "pair"    => $_POST["pair"] ?? "",
     "arah"    => $_POST["arah"] ?? "Long",
     "entry"   => $_POST["entry"] ?? "",
@@ -219,34 +212,33 @@ $nilai = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jurnal Trading</title>
-    <!-- ===== CSS: mengatur tampilan (Modul 8 - GUI) ===== -->
-    <style>
+        <style>
         :root {
-            --bg: #f3f5f7;              /* warna latar halaman (dipakai kalau tidak ada gambar) */
-            --gambar: none;             /* gambar latar. Isi contoh: url("background.jpg")  |  none = tanpa gambar */
-            --pembungkus: rgba(255, 255, 255, 0.6);  /* warna kotak besar di belakang kartu (angka terakhir 0-1 = transparansi) */
-            --garis-pembungkus: #9fb3d1; /* warna border kotak besar */
-            --judul: #1c2430;           /* warna judul (Jurnal Trading, Tambah trade, dst) */
-            --kartu: #ffffff;           /* warna kotak/kartu */
-            --teks: #1c2430;            /* warna teks utama */
-            --teks-redup: #5b6676;      /* warna teks kecil/keterangan */
-            --garis: #dde2e8;           /* garis pinggir kartu */
-            --garis-input: #c3cad3;     /* garis pinggir kolom input */
-            --garis-tabel: #e7eaee;     /* garis antar baris tabel */
-            --header-tabel: #f3f5f7;    /* latar baris judul tabel */
+            --bg: #f5efe6;              /* warna latar halaman 
+            --gambar: url("woylahcik.png"); /* gambar latar. Ganti none kalau mau polos */
+            --pembungkus: rgba(255, 255, 255, 0.86); /* warna kotak besar di belakang kartu */
+            --garis-pembungkus: #c8b6a6; /* warna border kotak besar */
+            --judul: #3e2723;           /* warna judul (coklat tua) */
+            --kartu: #ffffff;           /* warna kotak/kartu (putih bersih) */
+            --teks: #3e2723;            /* warna teks utama */
+            --teks-redup: #795548;      /* warna teks kecil/keterangan (coklat kalem) */
+            --garis: #e6ddd3;           /* garis pinggir kartu */
+            --garis-input: #c8b6a6;     /* garis pinggir kolom input */
+            --garis-tabel: #efe8e0;     /* garis antar baris tabel */
+            --header-tabel: #f7f2ec;    /* latar baris judul tabel */
 
-            --utama: #1f5fbf;           /* tombol Simpan trade */
-            --utama-hover: #184c98;     /* tombol Simpan saat disorot mouse */
-            --undo: #e6e9ee;            /* tombol Undo */
-            --undo-hover: #d5dae1;      /* tombol Undo saat disorot mouse */
+            --utama: #6d4c41;           /* tombol Simpan trade (coklat kopi) */
+            --utama-hover: #4e342e;     /* tombol Simpan saat disorot mouse */
+            --undo: #ede4db;            /* tombol Undo (krem kecoklatan) */
+            --undo-hover: #dfd2c4;      /* tombol Undo saat disorot mouse */
 
-            --win: #12803c;             /* teks WIN / profit */
-            --loss: #c62828;            /* teks LOSS */
-            --be: #6b7380;              /* teks BE (impas) */
+            --win: #15803d;             /* teks WIN / profit */
+            --loss: #b91c1c;            /* teks LOSS */
+            --be: #8d6e63;              /* teks BE (impas) */
 
             --error-bg: #fde8e8;        /* latar kotak error */
             --error-teks: #8a1c1c;      /* teks kotak error */
-            --error-garis: #d33333;     /* garis kiri kotak error */
+            --error-garis: #c62828;     /* garis kiri kotak error */
         }
 
         * { box-sizing: border-box; }
@@ -299,7 +291,6 @@ $nilai = [
     <p class="sub">Catat trade, lihat hasilnya dalam R, pantau win rate.</p>
 
     <!-- ===== KARTU STATISTIK ===== -->
-    <!-- Tanda "kurung-tanya-sama-dengan" di bawah ini adalah singkatan echo di PHP: cetak nilai PHP ke HTML -->
     <div class="stats">
         <div class="stat"><span>Total trade</span><strong><?= $stat["total"] ?></strong></div>
         <div class="stat"><span>Win rate</span><strong><?= $stat["winrate"] ?>%</strong></div>
@@ -386,9 +377,9 @@ $nilai = [
                     // Perulangan for dari belakang: mulai dari trade terakhir ($total - 1)
                     // turun sampai 0, jadi trade terbaru tampil paling atas (Modul 3).
                     for ($i = $stat["total"] - 1; $i >= 0; $i--):
-                        $t = $daftarTrade[$i];                // object Trade ke-$i
-                        $r = $t->hitungR();                   // hasil dalam R
-                        $kelas = strtolower($t->status());    // "win" / "loss" / "be" -> nama class CSS
+                        $t = $daftarTrade[$i];             
+                        $r = $t->hitungR();                   
+                        $kelas = strtolower($t->status());    
                     ?>
                     <tr>
                         <td><?= $i + 1 ?></td>
@@ -407,10 +398,12 @@ $nilai = [
                 </table>
             </div>
 
-            <!-- Tombol Undo: buang trade terakhir (stack pop, Modul 7) -->
             <form method="post" style="margin-top:14px"
                   onsubmit="return confirm('Hapus trade terakhir?');">
                 <button type="submit" name="aksi" value="undo" class="btn-undo">Undo trade terakhir</button>
+                <div style="margin-top:14px">
+            </div>
+        </form>
             </form>
         <?php endif; ?>
     </div>
